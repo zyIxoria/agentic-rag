@@ -51,9 +51,13 @@ def render_experiment_dashboard() -> None:
     embedding_data = _load_json_file("evaluation/benchmark_embedding_results.json")
     cost_data = _load_json_file("reports/experiment_latest/commercial_llm_cost_analysis.json")
     cases_data = _load_json_file("chapter5_evidence/20261105_142500/cases.json")
+    routing_dist_df = _load_csv_file("chapter5_evidence/20261110_benchmark300/tables/routing_distribution.csv")
+    if routing_dist_df.empty:
+        routing_dist_df = _load_csv_file("chapter5_evidence/20261105_142500/tables/routing_distribution.csv")
     routing_cat_df = _load_csv_file(f"{bench_dir}/routing_matrix.csv")
     if routing_cat_df.empty:
         routing_cat_df = _load_csv_file("chapter5_evidence/20261105_142500/tables/routing_by_category.csv")
+    benchmark_250_val = _load_json_file("evaluation/dataset/benchmark_250_validation.json")
     benchmark_300_dataset = _load_json_file("evaluation/dataset/benchmark_300.json")
     if not benchmark_300_dataset:
         benchmark_300_dataset = _load_json_file("benchmark_300.json")
@@ -351,22 +355,22 @@ def render_experiment_dashboard() -> None:
         r_col1, r_col2 = st.columns([1, 1.3])
 
         with r_col1:
-            st.markdown("**Tổng Phân Bố Quyết Định Điều Phối (N = 80):**")
+            st.markdown(f"**Tổng Phân Bố Quyết Định Điều Phối (N = {total_q_count}):**")
             if not routing_dist_df.empty:
                 st.dataframe(routing_dist_df, use_container_width=True, hide_index=True)
 
-            chart_route_dist = (
-                alt.Chart(routing_dist_df)
-                .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-                .encode(
-                    x=alt.X("route_decision:N", title="Nhánh điều phối", sort="-y", axis=alt.Axis(labelAngle=-15, labelLimit=250, labelFontSize=11)),
-                    y=alt.Y("count:Q", title="Số lượng câu hỏi"),
-                    color=alt.Color("route_decision:N", scale=alt.Scale(range=["#3498db", "#9b59b6", "#e74c3c", "#2ecc71"]), legend=None),
-                    tooltip=["route_decision", "count", "percentage", "description"],
+                chart_route_dist = (
+                    alt.Chart(routing_dist_df)
+                    .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+                    .encode(
+                        x=alt.X("route_decision:N", title="Nhánh điều phối", sort="-y", axis=alt.Axis(labelAngle=-15, labelLimit=250, labelFontSize=11)),
+                        y=alt.Y("count:Q", title="Số lượng câu hỏi"),
+                        color=alt.Color("route_decision:N", scale=alt.Scale(range=["#3498db", "#9b59b6", "#e74c3c", "#2ecc71"]), legend=None),
+                        tooltip=["route_decision", "count", "percentage", "description"],
+                    )
+                    .properties(height=280)
                 )
-                .properties(height=280)
-            )
-            st.altair_chart(chart_route_dist, use_container_width=True)
+                st.altair_chart(chart_route_dist, use_container_width=True)
 
         with r_col2:
             st.markdown("**Ma Trận Điều Phối 2 Chiều: Nhóm Câu Hỏi ➔ Nhánh Xử Lý**")
@@ -707,17 +711,15 @@ def render_experiment_dashboard() -> None:
                 )
 
     # =========================================================================
-    # SUBTAB 6: BỘ DỮ LIỆU KIỂM THỬ MỞ RỘNG 250 CÂU HỎI (BENCHMARK-250)
+    # SUBTAB 6: BỘ DỮ LIỆU KIỂM THỬ MỞ RỘNG 300 CÂU HỎI (BENCHMARK-300)
     # =========================================================================
-    with tab_benchmark250:
+    with tab_benchmark300:
         st.markdown(f"#### 6. Quy Mô & Đặc Điểm Bộ Dữ Liệu Kiểm Thử Mở Rộng (Benchmark-{total_q_count})")
         st.markdown(
             "Báo cáo chi tiết về bộ dữ liệu kiểm thử chuẩn mực được xây dựng và chuẩn hóa trên toàn bộ "
             "kho **19 văn bản quy phạm pháp luật** và **2.117 chunks** của đề tài, tích hợp bộ **50 câu hỏi ngôn ngữ tự nhiên**:"
         )
 
-        b_summary = benchmark_250_val.get("summary", {})
-        b_cat = benchmark_250_val.get("category_distribution", {})
         b_docs = benchmark_250_val.get("document_coverage", {})
 
         # Thẻ số liệu Benchmark 300
@@ -773,21 +775,22 @@ def render_experiment_dashboard() -> None:
                     "Số lần viện dẫn": d_info.get("citations_in_benchmark", 0),
                     "Tổng chunks trong kho": d_info.get("total_chunks_in_corpus", 0),
                 })
-            df_doc_cov = pd.DataFrame(doc_rows).sort_values("Số lần viện dẫn", ascending=False)
-            st.dataframe(df_doc_cov, use_container_width=True, hide_index=True)
+            if doc_rows:
+                df_doc_cov = pd.DataFrame(doc_rows).sort_values("Số lần viện dẫn", ascending=False)
+                st.dataframe(df_doc_cov, use_container_width=True, hide_index=True)
 
-            c_doc_cov = (
-                alt.Chart(df_doc_cov.head(8))
-                .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
-                .encode(
-                    x=alt.X("Mã văn bản:N", title="Văn bản pháp luật (Top 8)", sort="-y", axis=alt.Axis(labelAngle=-15, labelLimit=250, labelFontSize=11)),
-                    y=alt.Y("Số lần viện dẫn:Q", title="Số lần trích dẫn vàng"),
-                    color=alt.Color("Mã văn bản:N", scale=alt.Scale(scheme="blues"), legend=None),
-                    tooltip=["Mã văn bản", "Tên văn bản", "Số lần viện dẫn", "Tổng chunks trong kho"],
+                c_doc_cov = (
+                    alt.Chart(df_doc_cov.head(8))
+                    .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+                    .encode(
+                        x=alt.X("Mã văn bản:N", title="Văn bản pháp luật (Top 8)", sort="-y", axis=alt.Axis(labelAngle=-15, labelLimit=250, labelFontSize=11)),
+                        y=alt.Y("Số lần viện dẫn:Q", title="Số lần trích dẫn vàng"),
+                        color=alt.Color("Mã văn bản:N", scale=alt.Scale(scheme="blues"), legend=None),
+                        tooltip=["Mã văn bản", "Tên văn bản", "Số lần viện dẫn", "Tổng chunks trong kho"],
+                    )
+                    .properties(height=290)
                 )
-                .properties(height=290)
-            )
-            st.altair_chart(c_doc_cov, use_container_width=True)
+                st.altair_chart(c_doc_cov, use_container_width=True)
 
         st.success(
             "✅ **Đảm bảo tính khoa học & Pháp lý cho bộ Benchmark-250:**\n\n"
