@@ -26,6 +26,34 @@ class KnowledgeStripper:
             else crag_config.STRIP_THRESHOLD
         )
 
+    @staticmethod
+    def _unwrap_soft_linebreaks(text: str) -> str:
+        """Gộp các dòng bị ngắt giữa câu do crawler (ví dụ '30\\nngày:', 'kinh\\ntế;') nhưng giữ nguyên cấu trúc Điều/Khoản/Điểm."""
+        raw_lines = [ln.strip() for ln in text.replace("\r\n", "\n").split("\n")]
+        merged: List[str] = []
+        structural_start = re.compile(
+            r"^(?:Điều\s+\d+|Khoản\s+\d+|Chương\s+[IVXLCDM\d]+|Mục\s+\d+|\d+\.\s+|[a-zđ]\)\s+|[-*•]\s+)",
+            re.IGNORECASE,
+        )
+        for ln in raw_lines:
+            if not ln:
+                continue
+            if not merged:
+                merged.append(ln)
+                continue
+            prev = merged[-1]
+            # Nếu dòng trước chỉ mới có "Điều X." (chưa có tên điều) thì gộp dòng tên điều kế tiếp vào
+            if re.match(r"^Điều\s+\d+[a-zA-Z]*\.?$", prev, re.IGNORECASE):
+                merged[-1] = f"{prev.rstrip('.')}. {ln}"
+            # Nếu dòng trước đã là tiêu đề đầy đủ "Điều X. Tên điều" thì luôn ngắt dòng mới cho nội dung khoản
+            elif re.match(r"^Điều\s+\d+[a-zA-Z]*\.?\s+\S+", prev, re.IGNORECASE):
+                merged.append(ln)
+            elif structural_start.match(ln) or re.search(r"[.!?;:]$", prev):
+                merged.append(ln)
+            else:
+                merged[-1] = f"{prev} {ln}"
+        return "\n".join(merged)
+
     def _split_into_strips(self, text: str) -> List[str]:
         """
         Phân tách nội dung chunk thành các đoạn/câu/khoản có cấu trúc.
@@ -34,7 +62,8 @@ class KnowledgeStripper:
         - Điểm: 'a) ', 'b) '
         - Câu kết thúc bằng dấu chấm xuống dòng hoặc dấu chấm câu.
         """
-        lines = [line.strip() for line in text.split("\n") if line.strip()]
+        normalized_text = self._unwrap_soft_linebreaks(text)
+        lines = [line.strip() for line in normalized_text.split("\n") if line.strip()]
         raw_strips = []
 
         for line in lines:

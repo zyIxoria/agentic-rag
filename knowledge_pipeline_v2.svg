@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="topBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B2447"/>
+      <stop offset="50%" stop-color="#19376D"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="step1Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B2447"/>
+      <stop offset="100%" stop-color="#14366B"/>
+    </linearGradient>
+    <linearGradient id="step2Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14366B"/>
+      <stop offset="100%" stop-color="#1A4485"/>
+    </linearGradient>
+    <linearGradient id="step3Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1A4485"/>
+      <stop offset="100%" stop-color="#1E54A3"/>
+    </linearGradient>
+    <linearGradient id="step4Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1E54A3"/>
+      <stop offset="100%" stop-color="#2260BF"/>
+    </linearGradient>
+    <linearGradient id="step5Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2260BF"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="step6Grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0B2447"/>
+    </linearGradient>
+    <linearGradient id="encoderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B2447"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="cylGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0B2447"/>
+      <stop offset="50%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#0B2447"/>
+    </linearGradient>
+    <linearGradient id="arrowH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+    <linearGradient id="arrowV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+    <radialGradient id="cosineGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.02"/>
+    </radialGradient>
+
+    <!-- Drop Shadows -->
+    <filter id="cardShadow" x="-8%" y="-6%" width="116%" height="116%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0B2447" flood-opacity="0.09"/>
+    </filter>
+    <filter id="softShadow" x="-8%" y="-8%" width="116%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0B2447" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <style>
+    .font-ui { font-family: 'Segoe UI', 'Roboto', 'DejaVu Sans', Arial, sans-serif; }
+    .font-mono { font-family: 'Consolas', 'Courier New', monospace; }
+    .h1-title { font-size: 33px; font-weight: 800; fill: #0B2447; letter-spacing: 0.3px; }
+    .h1-sub { font-size: 17.5px; font-weight: 600; fill: #475569; }
+    .step-title { font-size: 19px; font-weight: 800; fill: #FFFFFF; letter-spacing: 0.3px; }
+    .step-num { font-size: 16px; font-weight: 800; fill: #0B2447; }
+    .cap-main { font-size: 17px; font-weight: 800; fill: #0B2447; }
+    .cap-sub { font-size: 15.5px; font-weight: 600; fill: #475569; }
+  </style>
+
+  <!-- Crisp White Background -->
+  <rect x="0" y="0" width="1920" height="1080" fill="#FFFFFF"/>
+
+  <!-- Top Academic Accent Strip -->
+  <rect x="0" y="0" width="1920" height="8" fill="url(#topBarGrad)"/>
+
+  <!-- ==================== HEADER ==================== -->
+  <g id="header" class="font-ui">
+    <rect x="48" y="28" width="7" height="62" rx="3.5" fill="#1E40AF"/>
+    <text x="70" y="58" class="h1-title">QUY TRÌNH XÂY DỰNG KHO TRI THỨC PHÁP LUẬT V2.1</text>
+    <text x="70" y="85" class="h1-sub">Từ 19 văn bản pháp luật tiếng Việt đến kho tri thức ChromaDB với 2.117 vectors (768 chiều)</text>
+
+    <!-- Right-aligned Scale Summary Pill -->
+    <rect x="1352" y="31" width="520" height="56" rx="28" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="2"/>
+    <text x="1612" y="65" text-anchor="middle" font-size="17.5" font-weight="800" fill="#0B2447">
+      19 Văn bản  <tspan fill="#2563EB">→</tspan>  2.117 Chunks  <tspan fill="#2563EB">→</tspan>  2.117 Vectors
+    </text>
+  </g>
+
+  <!-- ==================== TOP 6-STEP HEADER TRACK ==================== -->
+  <g id="stepper-bar" class="font-ui" transform="translate(0, 126)">
+    <!-- Step 1 Pill -->
+    <rect x="48" y="0" width="264" height="64" rx="14" fill="url(#step1Grad)" filter="url(#softShadow)"/>
+    <circle cx="84" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="84" y="38" text-anchor="middle" class="step-num">1</text>
+    <text x="114" y="39" class="step-title">THU THẬP</text>
+
+    <!-- Chevron 1->2 -->
+    <path d="M 326 22 L 342 32 L 326 42" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 2 Pill -->
+    <rect x="360" y="0" width="264" height="64" rx="14" fill="url(#step2Grad)" filter="url(#softShadow)"/>
+    <circle cx="396" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="396" y="38" text-anchor="middle" class="step-num">2</text>
+    <text x="426" y="39" class="step-title">LÀM SẠCH</text>
+
+    <!-- Chevron 2->3 -->
+    <path d="M 638 22 L 654 32 L 638 42" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 3 Pill -->
+    <rect x="672" y="0" width="264" height="64" rx="14" fill="url(#step3Grad)" filter="url(#softShadow)"/>
+    <circle cx="708" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="708" y="38" text-anchor="middle" class="step-num">3</text>
+    <text x="736" y="39" class="step-title">PHÂN ĐOẠN V2</text>
+
+    <!-- Chevron 3->4 -->
+    <path d="M 950 22 L 966 32 L 950 42" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 4 Pill -->
+    <rect x="984" y="0" width="264" height="64" rx="14" fill="url(#step4Grad)" filter="url(#softShadow)"/>
+    <circle cx="1020" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="1020" y="38" text-anchor="middle" class="step-num">4</text>
+    <text x="1052" y="39" class="step-title">METADATA</text>
+
+    <!-- Chevron 4->5 -->
+    <path d="M 1262 22 L 1278 32 L 1262 42" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 5 Pill -->
+    <rect x="1296" y="0" width="264" height="64" rx="14" fill="url(#step5Grad)" filter="url(#softShadow)"/>
+    <circle cx="1332" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="1332" y="38" text-anchor="middle" class="step-num">5</text>
+    <text x="1364" y="39" class="step-title">EMBEDDING</text>
+
+    <!-- Chevron 5->6 -->
+    <path d="M 1574 22 L 1590 32 L 1574 42" fill="none" stroke="#1E40AF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Step 6 Pill -->
+    <rect x="1608" y="0" width="264" height="64" rx="14" fill="url(#step6Grad)" filter="url(#softShadow)"/>
+    <circle cx="1644" cy="32" r="17" fill="#FFFFFF"/>
+    <text x="1644" y="38" text-anchor="middle" class="step-num">6</text>
+    <text x="1676" y="39" class="step-title">CHROMADB</text>
+  </g>
+
+  <!-- ==================== 6 SOFT VISUAL ZONE BACKPLATES ==================== -->
+  <g id="zone-backplates">
+    <rect x="48" y="216" width="264" height="696" rx="20" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="1.8"/>
+    <rect x="360" y="216" width="264" height="696" rx="20" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="1.8"/>
+    <rect x="672" y="216" width="264" height="696" rx="20" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="1.8"/>
+    <rect x="984" y="216" width="264" height="696" rx="20" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="1.8"/>
+    <rect x="1296" y="216" width="264" height="696" rx="20" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="1.8"/>
+    <rect x="1608" y="216" width="264" height="696" rx="20" fill="#F5F9FF" stroke="#BFDBFE" stroke-width="2"/>
+  </g>
+
+  <!-- ==================== STAGE 1 VISUAL: THU THẬP ==================== -->
+  <g id="vis-1" class="font-ui" transform="translate(66, 240)">
+    <!-- Source Portal Pill -->
+    <rect x="8" y="0" width="212" height="58" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2" filter="url(#softShadow)"/>
+    <!-- Globe Icon -->
+    <circle cx="38" cy="29" r="14" fill="#EFF6FF" stroke="#1E40AF" stroke-width="2.2"/>
+    <ellipse cx="38" cy="29" rx="6.5" ry="14" fill="none" stroke="#1E40AF" stroke-width="1.8"/>
+    <line x1="24" y1="29" x2="52" y2="29" stroke="#1E40AF" stroke-width="1.8"/>
+    <text x="64" y="26" font-size="14" font-weight="700" fill="#64748B">Nguồn trực tuyến</text>
+    <text x="64" y="45" font-size="15.5" font-weight="800" fill="#0B2447">Pháp luật VN</text>
+
+    <!-- Down Arrow -->
+    <path d="M 108 72 L 120 72 L 120 96 L 129 96 L 114 114 L 99 96 L 108 96 Z" fill="url(#arrowV)"/>
+
+    <!-- Stacked 19 Legal Documents -->
+    <g transform="translate(8, 128)">
+      <!-- Depth sheets -->
+      <rect x="20" y="-12" width="186" height="390" rx="14" fill="#DBEAFE" stroke="#93C5FD" stroke-width="1.6"/>
+      <rect x="10" y="-6" width="190" height="390" rx="14" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.6"/>
+      <!-- Front Legal Doc Sheet -->
+      <path d="M 0 14 Q 0 0 14 0 L 154 0 L 194 40 L 194 376 Q 194 390 180 390 L 14 390 Q 0 390 0 376 Z"
+            fill="#FFFFFF" stroke="#1E40AF" stroke-width="2.4" filter="url(#cardShadow)"/>
+      <path d="M 154 0 L 154 28 Q 154 40 166 40 L 194 40 Z" fill="#DBEAFE" stroke="#1E40AF" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- Doc National Emblem & Header -->
+      <rect x="16" y="24" width="126" height="54" rx="10" fill="#0B2447"/>
+      <text x="79" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#93C5FD">BỘ LUẬT • LUẬT</text>
+      <text x="79" y="66" text-anchor="middle" font-size="15.5" font-weight="800" fill="#FFFFFF">LAO ĐỘNG</text>
+
+      <!-- Vietnamese Legal Structure Preview -->
+      <rect x="16" y="96" width="162" height="32" rx="7" fill="#1E3A8A"/>
+      <text x="97" y="117" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">CHƯƠNG I</text>
+
+      <text x="18" y="156" font-size="16" font-weight="800" fill="#0B2447">Điều 1.</text>
+      <text x="76" y="156" font-size="14" font-weight="600" fill="#475569">Phạm vi...</text>
+      <rect x="18" y="168" width="156" height="10" rx="5" fill="#CBD5E1"/>
+      <rect x="18" y="186" width="136" height="10" rx="5" fill="#CBD5E1" fill-opacity="0.75"/>
+
+      <text x="18" y="224" font-size="16" font-weight="800" fill="#1D4ED8">Điều 3.</text>
+      <text x="76" y="224" font-size="14" font-weight="600" fill="#475569">Giải thích...</text>
+      <text x="26" y="250" font-size="14" font-weight="700" fill="#2563EB">1. <tspan font-weight="500" fill="#475569">Người lao động...</tspan></text>
+      <text x="26" y="274" font-size="14" font-weight="700" fill="#2563EB">2. <tspan font-weight="500" fill="#475569">Người sử dụng...</tspan></text>
+      <text x="26" y="298" font-size="14" font-weight="700" fill="#0284C7">3. <tspan font-weight="500" fill="#475569">Tổ chức đại diện...</tspan></text>
+
+      <!-- Big Count Badge -->
+      <rect x="20" y="324" width="154" height="46" rx="23" fill="#1D4ED8" filter="url(#softShadow)"/>
+      <text x="97" y="353" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">19 văn bản</text>
+    </g>
+
+    <!-- Document Categories Pill -->
+    <rect x="8" y="544" width="212" height="92" rx="14" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.8"/>
+    <text x="114" y="572" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0B2447">Danh mục văn bản</text>
+    <text x="114" y="596" text-anchor="middle" font-size="14" font-weight="600" fill="#1E40AF">Bộ luật (1) • Luật (4)</text>
+    <text x="114" y="618" text-anchor="middle" font-size="14" font-weight="600" fill="#1E40AF">Nghị định (9) • TT (4) • QĐ (1)</text>
+  </g>
+
+  <!-- ==================== FLOW ARROW 1 -> 2 ==================== -->
+  <g transform="translate(316, 540)">
+    <path d="M 0 12 L 20 12 L 20 0 L 40 22 L 20 44 L 20 32 L 0 32 Z" fill="url(#arrowH)"/>
+  </g>
+
+  <!-- ==================== STAGE 2 VISUAL: LÀM SẠCH ==================== -->
+  <g id="vis-2" class="font-ui" transform="translate(378, 240)">
+    <!-- BEFORE: Raw Text Sheet -->
+    <rect x="8" y="0" width="212" height="202" rx="16" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2.2" stroke-dasharray="8,6"/>
+    <rect x="46" y="16" width="136" height="32" rx="16" fill="#CBD5E1"/>
+    <text x="114" y="37" text-anchor="middle" font-size="15.5" font-weight="800" fill="#334155">Văn bản thô</text>
+
+    <!-- Noise Badges (Strikethrough) -->
+    <rect x="22" y="64" width="88" height="34" rx="8" fill="#E2E8F0"/>
+    <text x="66" y="86" text-anchor="middle" font-size="14.5" font-weight="700" fill="#64748B" text-decoration="line-through">HTML</text>
+
+    <rect x="118" y="64" width="88" height="34" rx="8" fill="#E2E8F0"/>
+    <text x="162" y="86" text-anchor="middle" font-size="14.5" font-weight="700" fill="#64748B" text-decoration="line-through">Menu/Ads</text>
+
+    <rect x="22" y="108" width="184" height="34" rx="8" fill="#E2E8F0"/>
+    <text x="114" y="130" text-anchor="middle" font-size="14.5" font-weight="700" fill="#64748B" text-decoration="line-through">Ký tự rác &amp; khoảng trắng</text>
+
+    <rect x="22" y="152" width="184" height="34" rx="8" fill="#E2E8F0"/>
+    <text x="114" y="174" text-anchor="middle" font-size="14.5" font-weight="700" fill="#64748B" text-decoration="line-through">Dữ liệu rỗng giả định</text>
+
+    <!-- FILTER PROCESS: Funnel Emblem -->
+    <path d="M 108 216 L 120 216 L 120 232 L 128 232 L 114 248 L 100 232 L 108 232 Z" fill="url(#arrowV)"/>
+
+    <g transform="translate(64, 258)">
+      <circle cx="50" cy="48" r="48" fill="#DBEAFE" stroke="#1D4ED8" stroke-width="2.8" filter="url(#softShadow)"/>
+      <path d="M 24 28 L 76 28 L 58 50 L 58 70 L 42 64 L 42 50 Z" fill="#0B2447"/>
+    </g>
+
+    <path d="M 108 366 L 120 366 L 120 384 L 128 384 L 114 402 L 100 384 L 108 384 Z" fill="url(#arrowV)"/>
+
+    <!-- AFTER: Clean Text Sheet -->
+    <rect x="8" y="414" width="212" height="222" rx="16" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.5" filter="url(#cardShadow)"/>
+    <circle cx="42" cy="452" r="18" fill="#1D4ED8"/>
+    <path d="M 33 452 L 39 458 L 51 445" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="70" y="458" font-size="18" font-weight="800" fill="#0B2447">Văn bản sạch</text>
+
+    <!-- Clean Structured Lines -->
+    <rect x="24" y="488" width="180" height="16" rx="8" fill="#1E40AF" fill-opacity="0.85"/>
+    <rect x="24" y="518" width="166" height="14" rx="7" fill="#93C5FD"/>
+    <rect x="24" y="544" width="176" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="24" y="570" width="144" height="14" rx="7" fill="#BFDBFE"/>
+    <rect x="24" y="596" width="160" height="14" rx="7" fill="#DBEAFE"/>
+  </g>
+
+  <!-- ==================== FLOW ARROW 2 -> 3 ==================== -->
+  <g transform="translate(628, 540)">
+    <path d="M 0 12 L 20 12 L 20 0 L 40 22 L 20 44 L 20 32 L 0 32 Z" fill="url(#arrowH)"/>
+  </g>
+
+  <!-- ==================== STAGE 3 VISUAL: PHÂN ĐOẠN V2 ==================== -->
+  <g id="vis-3" class="font-ui" transform="translate(690, 240)">
+    <!-- Parent Document Header + Hierarchy Flow -->
+    <rect x="8" y="0" width="212" height="82" rx="14" fill="#0B2447" filter="url(#softShadow)"/>
+    <text x="114" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#93C5FD">Cấu trúc pháp lý V2</text>
+    <text x="114" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF">Chương → Điều → Khoản</text>
+
+    <!-- Tree Trunk Line -->
+    <line x1="20" y1="82" x2="20" y2="510" stroke="#1E40AF" stroke-width="3.2"/>
+
+    <!-- Chunk 1 (Navy #1E3A8A) -->
+    <line x1="20" y1="168" x2="36" y2="168" stroke="#1E3A8A" stroke-width="3.2"/>
+    <g transform="translate(36, 102)">
+      <rect x="0" y="0" width="184" height="130" rx="14" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.4" filter="url(#softShadow)"/>
+      <path d="M 0 14 Q 0 0 14 0 L 170 0 Q 184 0 184 14 L 184 40 L 0 40 Z" fill="#1E3A8A"/>
+      <text x="14" y="26" font-size="15.5" font-weight="800" fill="#FFFFFF">Chunk 1</text>
+      <text x="170" y="26" text-anchor="end" font-size="14" font-weight="700" fill="#BFDBFE">Điều 1</text>
+      <text x="14" y="64" font-size="14" font-weight="700" fill="#0B2447">Điều 1. Phạm vi</text>
+      <text x="14" y="86" font-size="13.5" font-weight="500" fill="#475569">Quy định tiêu chuẩn</text>
+      <text x="14" y="106" font-size="13.5" font-weight="500" fill="#475569">lao động, quyền...</text>
+    </g>
+
+    <!-- Split Mark 1 -->
+    <line x1="44" y1="248" x2="212" y2="248" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+    <!-- Chunk 2 (Royal Blue #2563EB) -->
+    <line x1="20" y1="330" x2="36" y2="330" stroke="#2563EB" stroke-width="3.2"/>
+    <g transform="translate(36, 264)">
+      <rect x="0" y="0" width="184" height="130" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4" filter="url(#softShadow)"/>
+      <path d="M 0 14 Q 0 0 14 0 L 170 0 Q 184 0 184 14 L 184 40 L 0 40 Z" fill="#2563EB"/>
+      <text x="14" y="26" font-size="15.5" font-weight="800" fill="#FFFFFF">Chunk 2</text>
+      <text x="170" y="26" text-anchor="end" font-size="13.5" font-weight="700" fill="#DBEAFE">Đ3 • K1–2</text>
+      <text x="14" y="64" font-size="14" font-weight="700" fill="#0B2447">Điều 3. Khoản 1–2</text>
+      <text x="14" y="86" font-size="13.5" font-weight="500" fill="#475569">1. Người lao động...</text>
+      <text x="14" y="106" font-size="13.5" font-weight="500" fill="#475569">2. Người sử dụng...</text>
+    </g>
+
+    <!-- Split Mark 2 -->
+    <line x1="44" y1="410" x2="212" y2="410" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6,5"/>
+
+    <!-- Chunk 3 (Cyan Blue #0284C7) -->
+    <line x1="20" y1="492" x2="36" y2="492" stroke="#0284C7" stroke-width="3.2"/>
+    <g transform="translate(36, 426)">
+      <rect x="0" y="0" width="184" height="130" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4" filter="url(#softShadow)"/>
+      <path d="M 0 14 Q 0 0 14 0 L 170 0 Q 184 0 184 14 L 184 40 L 0 40 Z" fill="#0284C7"/>
+      <text x="14" y="26" font-size="15.5" font-weight="800" fill="#FFFFFF">Chunk 3</text>
+      <text x="170" y="26" text-anchor="end" font-size="13.5" font-weight="700" fill="#E0F2FE">Đ3 • K3</text>
+      <text x="14" y="64" font-size="14" font-weight="700" fill="#0B2447">Điều 3. Khoản 3</text>
+      <text x="14" y="86" font-size="13.5" font-weight="500" fill="#475569">Tổ chức đại diện</text>
+      <text x="14" y="106" font-size="13.5" font-weight="500" fill="#475569">người lao động...</text>
+    </g>
+
+    <!-- Total Chunks Callout -->
+    <rect x="18" y="582" width="192" height="50" rx="25" fill="#EFF6FF" stroke="#1E40AF" stroke-width="2"/>
+    <text x="114" y="613" text-anchor="middle" font-size="18" font-weight="800" fill="#0B2447">2.117 chunks</text>
+  </g>
+
+  <!-- ==================== FLOW ARROW 3 -> 4 ==================== -->
+  <g transform="translate(940, 540)">
+    <path d="M 0 12 L 20 12 L 20 0 L 40 22 L 20 44 L 20 32 L 0 32 Z" fill="url(#arrowH)"/>
+  </g>
+
+  <!-- ==================== STAGE 4 VISUAL: METADATA ==================== -->
+  <g id="vis-4" class="font-ui" transform="translate(1002, 240)">
+    <!-- Target Chunk Header with Tag Icon -->
+    <rect x="8" y="0" width="212" height="76" rx="14" fill="#1E40AF" filter="url(#softShadow)"/>
+    <g transform="translate(22, 18)">
+      <rect x="0" y="0" width="40" height="40" rx="10" fill="#FFFFFF" fill-opacity="0.18"/>
+      <path d="M 11 11 H 21 L 30 20 L 20 30 L 11 21 Z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="16.5" cy="16.5" r="2.2" fill="#93C5FD"/>
+    </g>
+    <text x="74" y="34" font-size="17" font-weight="800" fill="#FFFFFF">Gắn thẻ Chunk</text>
+    <text x="74" y="56" font-size="14" font-weight="600" fill="#BFDBFE">Thuộc tính pháp lý</text>
+
+    <!-- Tree Connector -->
+    <line x1="24" y1="76" x2="24" y2="574" stroke="#2563EB" stroke-width="2.8"/>
+
+    <!-- 5 Real Metadata Badges (Human-readable labels from source schema) -->
+    <!-- 1 -->
+    <line x1="24" y1="142" x2="34" y2="142" stroke="#1E3A8A" stroke-width="2.8"/>
+    <g transform="translate(34, 102)">
+      <rect x="0" y="0" width="188" height="80" rx="12" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.2" filter="url(#softShadow)"/>
+      <rect x="0" y="0" width="10" height="80" rx="5" fill="#1E3A8A"/>
+      <text x="18" y="32" font-size="15" font-weight="800" fill="#0B2447">Số hiệu văn bản</text>
+      <text x="18" y="58" font-size="14" font-weight="600" fill="#1E40AF">45/2019/QH14</text>
+    </g>
+
+    <!-- 2 -->
+    <line x1="24" y1="246" x2="34" y2="246" stroke="#1E5AA8" stroke-width="2.8"/>
+    <g transform="translate(34, 206)">
+      <rect x="0" y="0" width="188" height="80" rx="12" fill="#FFFFFF" stroke="#1E5AA8" stroke-width="2.2" filter="url(#softShadow)"/>
+      <rect x="0" y="0" width="10" height="80" rx="5" fill="#1E5AA8"/>
+      <text x="18" y="32" font-size="15" font-weight="800" fill="#0B2447">Phân cấp pháp lý</text>
+      <text x="18" y="58" font-size="13.8" font-weight="600" fill="#1E40AF">Chương I • Điều 3 • K1</text>
+    </g>
+
+    <!-- 3 -->
+    <line x1="24" y1="350" x2="34" y2="350" stroke="#2563EB" stroke-width="2.8"/>
+    <g transform="translate(34, 310)">
+      <rect x="0" y="0" width="188" height="80" rx="12" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2" filter="url(#softShadow)"/>
+      <rect x="0" y="0" width="10" height="80" rx="5" fill="#2563EB"/>
+      <text x="18" y="32" font-size="15" font-weight="800" fill="#0B2447">Ban hành &amp; Hiệu lực</text>
+      <text x="18" y="58" font-size="13.2" font-weight="600" fill="#1E40AF">20/11/2019 • 01/01/2021</text>
+    </g>
+
+    <!-- 4 -->
+    <line x1="24" y1="454" x2="34" y2="454" stroke="#0284C7" stroke-width="2.8"/>
+    <g transform="translate(34, 414)">
+      <rect x="0" y="0" width="188" height="80" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.2" filter="url(#softShadow)"/>
+      <rect x="0" y="0" width="10" height="80" rx="5" fill="#0284C7"/>
+      <text x="18" y="32" font-size="15" font-weight="800" fill="#0B2447">Tình trạng hiệu lực</text>
+      <text x="18" y="58" font-size="14" font-weight="700" fill="#0284C7">Còn hiệu lực</text>
+    </g>
+
+    <!-- 5 -->
+    <line x1="24" y1="558" x2="34" y2="558" stroke="#60A5FA" stroke-width="2.8"/>
+    <g transform="translate(34, 518)">
+      <rect x="0" y="0" width="188" height="80" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.2" filter="url(#softShadow)"/>
+      <rect x="0" y="0" width="10" height="80" rx="5" fill="#60A5FA"/>
+      <text x="18" y="32" font-size="15" font-weight="800" fill="#0B2447">Nguồn &amp; Liên kết cha</text>
+      <text x="18" y="58" font-size="13.8" font-weight="600" fill="#475569">URL gốc • Điều cha</text>
+    </g>
+  </g>
+
+  <!-- ==================== FLOW ARROW 4 -> 5 ==================== -->
+  <g transform="translate(1252, 540)">
+    <path d="M 0 12 L 20 12 L 20 0 L 40 22 L 20 44 L 20 32 L 0 32 Z" fill="url(#arrowH)"/>
+  </g>
+
+  <!-- ==================== STAGE 5 VISUAL: EMBEDDING ==================== -->
+  <g id="vis-5" class="font-ui" transform="translate(1314, 240)">
+    <!-- Model Block -->
+    <rect x="8" y="0" width="212" height="248" rx="18" fill="url(#encoderGrad)" filter="url(#cardShadow)"/>
+
+    <!-- Neural Network Graphic -->
+    <g transform="translate(42, 24)">
+      <g stroke="#93C5FD" stroke-width="1.8" stroke-opacity="0.65">
+        <line x1="14" y1="14" x2="72" y2="10"/>
+        <line x1="14" y1="14" x2="72" y2="40"/>
+        <line x1="14" y1="14" x2="72" y2="70"/>
+        <line x1="14" y1="42" x2="72" y2="10"/>
+        <line x1="14" y1="42" x2="72" y2="40"/>
+        <line x1="14" y1="42" x2="72" y2="70"/>
+        <line x1="14" y1="70" x2="72" y2="10"/>
+        <line x1="14" y1="70" x2="72" y2="40"/>
+        <line x1="14" y1="70" x2="72" y2="70"/>
+
+        <line x1="72" y1="10" x2="130" y2="24"/>
+        <line x1="72" y1="10" x2="130" y2="56"/>
+        <line x1="72" y1="40" x2="130" y2="24"/>
+        <line x1="72" y1="40" x2="130" y2="56"/>
+        <line x1="72" y1="70" x2="130" y2="24"/>
+        <line x1="72" y1="70" x2="130" y2="56"/>
+      </g>
+      <circle cx="14" cy="14" r="7" fill="#FFFFFF"/>
+      <circle cx="14" cy="42" r="7" fill="#93C5FD"/>
+      <circle cx="14" cy="70" r="7" fill="#38BDF8"/>
+      <circle cx="72" cy="10" r="7" fill="#DBEAFE"/>
+      <circle cx="72" cy="40" r="7" fill="#FFFFFF"/>
+      <circle cx="72" cy="70" r="7" fill="#DBEAFE"/>
+      <circle cx="130" cy="24" r="8" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2.2"/>
+      <circle cx="130" cy="56" r="8" fill="#60A5FA" stroke="#FFFFFF" stroke-width="2.2"/>
+    </g>
+
+    <text x="114" y="138" text-anchor="middle" font-size="18.5" font-weight="800" fill="#FFFFFF">BKAI Vietnamese</text>
+    <text x="114" y="164" text-anchor="middle" font-size="18.5" font-weight="800" fill="#93C5FD">Bi-Encoder</text>
+
+    <!-- 768 Dimensions White Pill -->
+    <rect x="28" y="186" width="172" height="42" rx="21" fill="#FFFFFF"/>
+    <text x="114" y="213" text-anchor="middle" font-size="18" font-weight="800" fill="#0B2447">768 chiều</text>
+
+    <!-- Downward Arrow -->
+    <path d="M 108 264 L 120 264 L 120 288 L 129 288 L 114 308 L 99 288 L 108 288 Z" fill="url(#arrowV)"/>
+
+    <!-- 3 Resulting Vector Cards (Matching Chunk 1, 2, 3 colors) -->
+    <!-- Vector 1 -->
+    <g transform="translate(8, 336)">
+      <rect x="0" y="0" width="212" height="88" rx="14" fill="#FFFFFF" stroke="#1E3A8A" stroke-width="2.4" filter="url(#softShadow)"/>
+      <rect x="12" y="16" width="44" height="56" rx="10" fill="#1E3A8A"/>
+      <text x="34" y="51" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">v₁</text>
+      <text x="68" y="37" font-size="14" font-weight="700" fill="#0B2447" class="font-mono">[0.04, -0.12, …]</text>
+      <g transform="translate(68, 49)">
+        <rect x="0" y="6" width="12" height="16" rx="2" fill="#1E3A8A"/>
+        <rect x="17" y="0" width="12" height="22" rx="2" fill="#3B82F6"/>
+        <rect x="34" y="8" width="12" height="14" rx="2" fill="#93C5FD"/>
+        <rect x="51" y="2" width="12" height="20" rx="2" fill="#1E3A8A"/>
+        <rect x="68" y="5" width="12" height="17" rx="2" fill="#2563EB"/>
+        <rect x="85" y="0" width="12" height="22" rx="2" fill="#60A5FA"/>
+        <rect x="102" y="7" width="12" height="15" rx="2" fill="#1E3A8A"/>
+        <rect x="119" y="3" width="12" height="19" rx="2" fill="#2563EB"/>
+      </g>
+    </g>
+
+    <!-- Vector 2 -->
+    <g transform="translate(8, 442)">
+      <rect x="0" y="0" width="212" height="88" rx="14" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.4" filter="url(#softShadow)"/>
+      <rect x="12" y="16" width="44" height="56" rx="10" fill="#2563EB"/>
+      <text x="34" y="51" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">v₂</text>
+      <text x="68" y="37" font-size="14" font-weight="700" fill="#0B2447" class="font-mono">[-0.18, 0.31, …]</text>
+      <g transform="translate(68, 49)">
+        <rect x="0" y="0" width="12" height="22" rx="2" fill="#2563EB"/>
+        <rect x="17" y="8" width="12" height="14" rx="2" fill="#60A5FA"/>
+        <rect x="34" y="2" width="12" height="20" rx="2" fill="#1D4ED8"/>
+        <rect x="51" y="7" width="12" height="15" rx="2" fill="#93C5FD"/>
+        <rect x="68" y="0" width="12" height="22" rx="2" fill="#2563EB"/>
+        <rect x="85" y="6" width="12" height="16" rx="2" fill="#60A5FA"/>
+        <rect x="102" y="2" width="12" height="20" rx="2" fill="#1D4ED8"/>
+        <rect x="119" y="8" width="12" height="14" rx="2" fill="#93C5FD"/>
+      </g>
+    </g>
+
+    <!-- Vector 3 -->
+    <g transform="translate(8, 548)">
+      <rect x="0" y="0" width="212" height="88" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.4" filter="url(#softShadow)"/>
+      <rect x="12" y="16" width="44" height="56" rx="10" fill="#0284C7"/>
+      <text x="34" y="51" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">v₃</text>
+      <text x="68" y="37" font-size="14" font-weight="700" fill="#0B2447" class="font-mono">[0.22, 0.07, …]</text>
+      <g transform="translate(68, 49)">
+        <rect x="0" y="7" width="12" height="15" rx="2" fill="#0284C7"/>
+        <rect x="17" y="2" width="12" height="20" rx="2" fill="#38BDF8"/>
+        <rect x="34" y="5" width="12" height="17" rx="2" fill="#0369A1"/>
+        <rect x="51" y="9" width="12" height="13" rx="2" fill="#7DD3FC"/>
+        <rect x="68" y="2" width="12" height="20" rx="2" fill="#0284C7"/>
+        <rect x="85" y="0" width="12" height="22" rx="2" fill="#38BDF8"/>
+        <rect x="102" y="6" width="12" height="16" rx="2" fill="#0369A1"/>
+        <rect x="119" y="2" width="12" height="20" rx="2" fill="#0284C7"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- ==================== FLOW ARROW 5 -> 6 ==================== -->
+  <g transform="translate(1564, 540)">
+    <path d="M 0 12 L 20 12 L 20 0 L 40 22 L 20 44 L 20 32 L 0 32 Z" fill="url(#arrowH)"/>
+  </g>
+
+  <!-- ==================== STAGE 6 VISUAL: CHROMADB ==================== -->
+  <g id="vis-6" class="font-ui" transform="translate(1626, 240)">
+    <!-- ChromaDB Cylinder Card -->
+    <rect x="8" y="0" width="212" height="140" rx="16" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.4" filter="url(#cardShadow)"/>
+    <g transform="translate(22, 26)">
+      <path d="M 0 14 L 0 66 C 0 75 15 82 32 82 C 49 82 64 75 64 66 L 64 14 Z" fill="url(#cylGrad)"/>
+      <ellipse cx="32" cy="14" rx="32" ry="11" fill="#60A5FA" stroke="#0B2447" stroke-width="2"/>
+      <path d="M 0 40 C 0 49 15 55 32 55 C 49 55 64 49 64 40" fill="none" stroke="#DBEAFE" stroke-width="2.2"/>
+    </g>
+    <text x="98" y="54" font-size="20" font-weight="800" fill="#0B2447">ChromaDB</text>
+    <rect x="98" y="70" width="110" height="36" rx="18" fill="#1D4ED8"/>
+    <text x="153" y="94" text-anchor="middle" font-size="14.5" font-weight="800" fill="#FFFFFF">2.117 vectors</text>
+
+    <!-- Vector Space & Semantic Search Card -->
+    <g transform="translate(8, 162)">
+      <rect x="0" y="0" width="212" height="474" rx="16" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2.2" filter="url(#cardShadow)"/>
+      <path d="M 0 16 Q 0 0 16 0 L 196 0 Q 212 0 212 16 L 212 50 L 0 50 Z" fill="#EFF6FF"/>
+      <text x="106" y="32" text-anchor="middle" font-size="16" font-weight="800" fill="#0B2447">Không gian Vector</text>
+
+      <!-- Grid & Axes -->
+      <g stroke="#E2E8F0" stroke-width="1.4">
+        <line x1="20" y1="124" x2="192" y2="124"/>
+        <line x1="20" y1="196" x2="192" y2="196"/>
+        <line x1="20" y1="268" x2="192" y2="268"/>
+        <line x1="66" y1="74" x2="66" y2="334"/>
+        <line x1="112" y1="74" x2="112" y2="334"/>
+        <line x1="158" y1="74" x2="158" y2="334"/>
+      </g>
+      <g stroke="#94A3B8" stroke-width="2">
+        <line x1="26" y1="326" x2="26" y2="78"/>
+        <line x1="26" y1="326" x2="190" y2="326"/>
+      </g>
+
+      <!-- Stored vectors background -->
+      <g fill="#CBD5E1">
+        <circle cx="48" cy="102" r="6.5"/>
+        <circle cx="174" cy="112" r="6.5"/>
+        <circle cx="46" cy="288" r="6.5"/>
+        <circle cx="172" cy="296" r="6.5"/>
+        <circle cx="178" cy="212" r="6"/>
+        <circle cx="42" cy="202" r="6"/>
+      </g>
+
+      <!-- Cosine Similarity Halo -->
+      <circle cx="114" cy="208" r="68" fill="url(#cosineGlow)" stroke="#3B82F6" stroke-width="2" stroke-dasharray="7,5"/>
+
+      <!-- Similarity Links -->
+      <line x1="114" y1="208" x2="78" y2="164" stroke="#1E3A8A" stroke-width="2.4" stroke-dasharray="5,4"/>
+      <line x1="114" y1="208" x2="154" y2="174" stroke="#2563EB" stroke-width="2.4" stroke-dasharray="5,4"/>
+      <line x1="114" y1="208" x2="130" y2="260" stroke="#0284C7" stroke-width="2.4" stroke-dasharray="5,4"/>
+
+      <!-- Matched Vectors v1, v2, v3 -->
+      <circle cx="78" cy="164" r="16" fill="#1E3A8A" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="78" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">v₁</text>
+
+      <circle cx="154" cy="174" r="16" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="154" y="180" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">v₂</text>
+
+      <circle cx="130" cy="260" r="16" fill="#0284C7" stroke="#FFFFFF" stroke-width="2.5"/>
+      <text x="130" y="266" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">v₃</text>
+
+      <!-- Query Q -->
+      <circle cx="114" cy="208" r="19" fill="#0B2447" stroke="#93C5FD" stroke-width="3.5"/>
+      <text x="114" y="215" text-anchor="middle" font-size="16" font-weight="800" fill="#FFFFFF">Q</text>
+
+      <!-- Semantic Retrieval Footer Pill -->
+      <rect x="14" y="368" width="184" height="86" rx="14" fill="#0B2447"/>
+      <text x="106" y="404" text-anchor="middle" font-size="16.5" font-weight="800" fill="#FFFFFF">Truy xuất ngữ nghĩa</text>
+      <text x="106" y="430" text-anchor="middle" font-size="14" font-weight="600" fill="#93C5FD">Tìm kiếm Top-K (Cosine)</text>
+    </g>
+  </g>
+
+  <!-- ==================== CLEAN 1-LINE STAGE CAPTIONS ==================== -->
+  <g id="captions" class="font-ui">
+    <!-- Caption 1 -->
+    <line x1="68" y1="940" x2="292" y2="940" stroke="#0B2447" stroke-width="4" stroke-linecap="round"/>
+    <text x="180" y="974" text-anchor="middle" class="cap-main">Thu thập 19 văn bản</text>
+    <text x="180" y="1000" text-anchor="middle" class="cap-sub">pháp luật tiếng Việt</text>
+
+    <!-- Caption 2 -->
+    <line x1="380" y1="940" x2="604" y2="940" stroke="#14366B" stroke-width="4" stroke-linecap="round"/>
+    <text x="492" y="974" text-anchor="middle" class="cap-main">Loại bỏ HTML &amp; ký tự rác</text>
+    <text x="492" y="1000" text-anchor="middle" class="cap-sub">chuẩn hóa văn bản sạch</text>
+
+    <!-- Caption 3 -->
+    <line x1="692" y1="940" x2="916" y2="940" stroke="#1E54A3" stroke-width="4" stroke-linecap="round"/>
+    <text x="804" y="974" text-anchor="middle" class="cap-main">Tách theo Chương–Điều–Khoản</text>
+    <text x="804" y="1000" text-anchor="middle" class="cap-sub">tạo 2.117 chunks ngữ nghĩa</text>
+
+    <!-- Caption 4 -->
+    <line x1="1004" y1="940" x2="1228" y2="940" stroke="#2260BF" stroke-width="4" stroke-linecap="round"/>
+    <text x="1116" y="974" text-anchor="middle" class="cap-main">Gắn thẻ thuộc tính pháp lý</text>
+    <text x="1116" y="1000" text-anchor="middle" class="cap-sub">đầy đủ cho từng chunk</text>
+
+    <!-- Caption 5 -->
+    <line x1="1316" y1="940" x2="1540" y2="940" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    <text x="1428" y="974" text-anchor="middle" class="cap-main">Mã hóa BKAI Bi-Encoder</text>
+    <text x="1428" y="1000" text-anchor="middle" class="cap-sub">tạo vector số 768 chiều</text>
+
+    <!-- Caption 6 -->
+    <line x1="1628" y1="940" x2="1852" y2="940" stroke="#0B2447" stroke-width="4" stroke-linecap="round"/>
+    <text x="1740" y="974" text-anchor="middle" class="cap-main">Lưu trữ 2.117 vectors</text>
+    <text x="1740" y="1000" text-anchor="middle" class="cap-sub">sẵn sàng truy xuất ngữ nghĩa</text>
+  </g>
+</svg>

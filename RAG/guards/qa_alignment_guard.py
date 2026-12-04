@@ -52,10 +52,40 @@ class PostGenerationQAAlignmentGuard:
         self.reject_on_core_failure = reject_on_core_failure
 
     def _split_into_claims(self, text: str) -> List[str]:
-        """Tách câu trả lời thành các mệnh đề hoặc câu riêng biệt."""
-        # Tách theo dấu chấm, chấm phẩy, xuống dòng hoặc gạch đầu dòng
-        sentences = re.split(r"(?<=[.!?])\s+|\n+|(?:^|\n)\s*[-*•]\s*|\d+\.\s+", text)
-        claims = [s.strip() for s in sentences if len(s.strip()) > 15]
+        """Tách câu trả lời thành các mệnh đề hoặc câu riêng biệt (không cắt đứt 'Điều 48.' hoặc từ bị ngắt dòng)."""
+        # Gộp các ngắt dòng mềm giữa câu trước khi tách mệnh đề
+        clean_lines: List[str] = []
+        structural_re = re.compile(
+            r"^(?:#{1,6}\s+|Điều\s+\d+|Khoản\s+\d+|\*\*\d+\.|\d+\.\s+|[a-zđ]\)\s+|[-*•+]\s+)",
+            re.IGNORECASE,
+        )
+        for raw_ln in text.replace("\r\n", "\n").split("\n"):
+            ln = raw_ln.strip()
+            if not ln:
+                clean_lines.append("")
+                continue
+            if (
+                clean_lines
+                and clean_lines[-1]
+                and not structural_re.match(ln)
+                and not re.search(r"[.!?;:]$", clean_lines[-1])
+            ):
+                clean_lines[-1] = f"{clean_lines[-1]} {ln}"
+            else:
+                clean_lines.append(ln)
+
+        normalized = "\n".join(clean_lines)
+        # Chỉ tách đầu mục danh sách ở ĐẦU DÒNG để không cắt nhầm "Điều 48. Trách nhiệm..."
+        sentences = re.split(
+            r"(?<=[.!?])\s+|\n+|(?:^|\n)\s*(?:[-*•+]|\d+\.|[a-zđ]\))\s+",
+            normalized,
+        )
+        claims = []
+        for s in sentences:
+            s_clean = s.strip()
+            if len(s_clean) <= 15 or s_clean.endswith(":"):
+                continue
+            claims.append(s_clean)
         return claims
 
     def _is_calculated_valid(self, claim: str, context_text: str) -> bool:
@@ -103,8 +133,18 @@ class PostGenerationQAAlignmentGuard:
                 pruned_answer=draft_answer,
             )
 
+        # Tách riêng phần Căn Cứ Pháp Lý Tham Chiếu (footnotes) để không đánh nhầm là claim không căn cứ
+        ref_Marker_re = re.compile(r"(\n*#{1,4}\s*Căn Cứ Pháp Lý Tham Chiếu:.*|\n*Căn Cứ Pháp Lý Tham Chiếu:.*)", re.DOTALL)
+        ref_match = ref_Marker_re.search(draft_answer)
+        if ref_match:
+            body_text = draft_answer[:ref_match.start()].strip()
+            ref_suffix = "\n\n" + ref_match.group(1).strip()
+        else:
+            body_text = draft_answer
+            ref_suffix = ""
+
         context_full = " ".join([c.content for c in context_chunks if c.content])
-        claims_raw = self._split_into_claims(draft_answer)
+        claims_raw = self._split_into_claims(body_text)
         if not claims_raw:
             return QAAlignmentResult(is_aligned=True, pruned_answer=draft_answer)
 
@@ -183,10 +223,25 @@ class PostGenerationQAAlignmentGuard:
             )
 
         # Áp dụng Selective Claim Pruning:
-        # Nếu có claim bị unsupported nhưng còn các claim verified vững chắc
+        # Nếu có claim bị unsupported nhưng còn các claim verified vững chắc -> giữ nguyên cấu trúc dòng hợp lệ
         if unsupported_count > 0 and valid_sentences:
             logger.info("Tier 4 QA Guard: Selective pruning applied (%d claims pruned)", unsupported_count)
-            pruned_text = " ".join(valid_sentences)
+            unsupported_texts = [c.text for c in claim_objects if c.is_unsupported and c.text]
+            kept_lines: List[str] = []
+            for raw_line in body_text.splitlines():
+                line_stripped = raw_line.strip()
+                if not line_stripped:
+                    if kept_lines and kept_lines[-1] != "":
+                        kept_lines.append("")
+                    continue
+                if any(u in line_stripped for u in unsupported_texts):
+                    continue
+                kept_lines.append(raw_line)
+
+            pruned_body = "\n".join(kept_lines).strip()
+            if not pruned_body:
+                pruned_body = "\n\n".join(f"- {s}" for s in valid_sentences)
+            pruned_text = f"{pruned_body}{ref_suffix}"
             return QAAlignmentResult(
                 is_aligned=True,
                 trigger_refusal=False,

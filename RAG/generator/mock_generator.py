@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import json
 import time
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 
 from RAG.generator.base import BaseLegalGenerator
 from RAG.generator.schema import GenerationRequest, GenerationResult
@@ -380,11 +380,13 @@ class MockLegalGenerator(BaseLegalGenerator):
         elif is_conflicting:
             src1 = matching_sources[0]
             src2 = matching_sources[1]
+            c1 = self._format_source_body(src1)
+            c2 = self._format_source_body(src2)
             answer = (
-                f"Theo quy định tại {src1['label']}: {src1['content'].strip()}.\n\n"
-                f"Tuy nhiên, theo quy định tại {src2['label']}: {src2['content'].strip()}.\n\n"
-                f"Do có sự khác biệt/mâu thuẫn giữa hai nguồn căn cứ pháp lý này ({src1['label']} và {src2['label']}), "
-                f"cần đối chiếu phạm vi áp dụng hoặc văn bản quy định chi tiết có hiệu lực mới hơn."
+                f"1. **Theo quy định tại {src1['label']}**:\n{c1}\n\n"
+                f"2. **Tuy nhiên, theo quy định tại {src2['label']}**:\n{c2}\n\n"
+                f"**Lưu ý đối chiếu**: Do có sự khác biệt/mâu thuẫn giữa hai nguồn căn cứ pháp lý này "
+                f"({src1['label']} và {src2['label']}), cần đối chiếu phạm vi áp dụng hoặc văn bản quy định chi tiết có hiệu lực mới hơn."
             )
             raw_json = json.dumps({
                 "answer": answer,
@@ -395,11 +397,12 @@ class MockLegalGenerator(BaseLegalGenerator):
 
         elif len(matching_sources) == 1:
             src = matching_sources[0]
-            art_desc = src.get('article', '')
-            cite_lead = f"tại {src['label']}"
+            art_title = (src.get("title") or "").strip()
+            title_note = f" *({art_title})*" if art_title and "nguồn tra cứu" not in art_title.lower() else ""
+            formatted_body = self._format_source_body(src)
             answer = (
-                f"Căn cứ theo quy định pháp luật {cite_lead}:\n\n"
-                f"{src['content'].strip()}"
+                f"Căn cứ theo quy định pháp luật tại **{src['label']}**{title_note}:\n\n"
+                f"{formatted_body}"
             )
             raw_json = json.dumps({
                 "answer": answer,
@@ -421,14 +424,34 @@ class MockLegalGenerator(BaseLegalGenerator):
 
             used_citations = [s["label"].strip("[]") for s in top_sources]
 
-            body_points = []
-            for idx, s in enumerate(top_sources, start=1):
-                c_text = s['content'].strip()
-                art_label = s.get('article', '')
-                if art_label and not any(k in art_label.lower() for k in ["tra cứu", "ngoài", "none"]):
-                    body_points.append(f"{idx}. **Theo {art_label}**: {c_text}")
+            # Gom nhóm các chunk thuộc cùng một Điều của cùng một Văn bản để không lặp lại tiêu đề
+            grouped: List[List[Dict[str, Any]]] = []
+            group_index: Dict[Tuple[str, str], int] = {}
+            for s in top_sources:
+                key = (s.get("doc_title", "").strip(), s.get("article", "").strip())
+                if key[1] and key in group_index:
+                    grouped[group_index[key]].append(s)
                 else:
-                    body_points.append(f"{idx}. {c_text}")
+                    group_index[key] = len(grouped)
+                    grouped.append([s])
+
+            body_points = []
+            for idx, group_items in enumerate(grouped, start=1):
+                def _clause_sort_key(item: Dict[str, Any]) -> int:
+                    cleaned = self._strip_article_heading(item.get("content", ""), item.get("article", ""), item.get("title", ""))
+                    m_cl = re.match(r"^\s*(\d+)\.", cleaned)
+                    return int(m_cl.group(1)) if m_cl else 999
+
+                sorted_items = sorted(group_items, key=_clause_sort_key)
+                sub_bodies = [self._format_source_body(it) for it in sorted_items if self._format_source_body(it)]
+                combined_body = "\n".join(sub_bodies)
+                lead_tag = sorted_items[0]["label"]
+                art_title = (sorted_items[0].get("title") or "").strip()
+                title_note = f" *({art_title})*" if art_title and "nguồn tra cứu" not in art_title.lower() else ""
+                if len(grouped) == 1:
+                    body_points.append(f"**Căn cứ {lead_tag}**{title_note}:\n\n{combined_body}")
+                else:
+                    body_points.append(f"**{idx}. Theo {lead_tag}**{title_note}:\n\n{combined_body}")
 
             answer = (
                 "Theo quy định của pháp luật lao động hiện hành về nội dung bạn đang tra cứu:\n\n"
@@ -503,6 +526,106 @@ class MockLegalGenerator(BaseLegalGenerator):
             sources.append(src_dict)
 
         return sources
+
+    @staticmethod
+    def _unwrap_legal_lines(raw_text: str) -> List[str]:
+        """Gộp các dòng bị ngắt mềm giữa câu (ví dụ '30\\nngày:', 'kinh\\ntế;') và giữ cấu trúc Khoản/Điểm."""
+        raw_lines = [ln.strip() for ln in raw_text.replace("\r\n", "\n").split("\n")]
+        merged: List[str] = []
+        structural_re = re.compile(
+            r"^(?:Điều\s+\d+|Khoản\s+\d+|Chương\s+[IVXLCDM\d]+|Mục\s+\d+|\d+\.\s+|[a-zđ]\)\s+|[-*•+]\s+)",
+            re.IGNORECASE,
+        )
+        for ln in raw_lines:
+            if not ln:
+                continue
+            if not merged:
+                merged.append(ln)
+                continue
+            prev = merged[-1]
+            if re.match(r"^Điều\s+\d+[a-zA-Z]*\.?$", prev, re.IGNORECASE):
+                merged[-1] = f"{prev.rstrip('.')}. {ln}"
+            elif re.match(r"^Điều\s+\d+[a-zA-Z]*\.?\s+\S+", prev, re.IGNORECASE):
+                merged.append(ln)
+            elif structural_re.match(ln) or re.search(r"[.!?;:]$", prev):
+                merged.append(ln)
+            else:
+                merged[-1] = f"{prev} {ln}"
+        return merged
+
+    def _strip_article_heading(self, raw_text: str, art_label: str = "", art_title: str = "") -> str:
+        """Loại bỏ dòng tiêu đề 'Điều X. Tên điều' bị lặp ở đầu đoạn trích."""
+        lines = self._unwrap_legal_lines(raw_text)
+        cleaned_lines: List[str] = []
+        for idx, ln in enumerate(lines):
+            if idx == 0 and re.match(r"^Điều\s+\d+[a-zA-Z]*\b", ln, re.IGNORECASE):
+                rest = re.sub(r"^Điều\s+\d+[a-zA-Z]*\.?\s*", "", ln, flags=re.IGNORECASE).strip()
+                if art_title and rest.lower().startswith(art_title.strip().lower()):
+                    rest = rest[len(art_title.strip()):].lstrip(" .:-").strip()
+                else:
+                    m_inline_clause = re.search(r"(?=\b\d+\.\s+[A-ZÀ-ỸĐ])", rest)
+                    if m_inline_clause:
+                        rest = rest[m_inline_clause.start():].strip()
+                    else:
+                        rest = ""
+                if rest:
+                    cleaned_lines.append(rest)
+                continue
+            if idx <= 1 and art_title and ln.lower().rstrip(".") == art_title.strip().lower().rstrip("."):
+                continue
+            cleaned_lines.append(ln)
+        return "\n".join(cleaned_lines).strip()
+
+    def _format_source_header(self, src: Dict[str, Any]) -> str:
+        """Tạo tiêu đề điều luật ngắn gọn, sạch đẹp cho từng nguồn."""
+        art = (src.get("article") or "").strip()
+        doc_title = (src.get("doc_title") or "").strip()
+        art_title = (src.get("title") or "").strip()
+        has_valid_art = art and not any(k in art.lower() for k in ["tra cứu", "ngoài", "none"])
+        if has_valid_art and doc_title and "tra cứu ngoài" not in doc_title.lower():
+            base = f"{art} {doc_title}"
+        elif has_valid_art:
+            base = art
+        elif doc_title:
+            base = doc_title
+        else:
+            base = "quy định pháp luật hiện hành"
+        if art_title and art_title.lower() not in base.lower() and "nguồn tra cứu" not in art_title.lower():
+            return f"{base} ({art_title})"
+        return base
+
+    def _format_source_body(self, src: Dict[str, Any]) -> str:
+        """Định dạng nội dung điều luật xuống dòng theo từng Khoản (-) và từng Điểm (+ a), b)) dễ đọc."""
+        cleaned = self._strip_article_heading(
+            src.get("content", ""),
+            src.get("article", ""),
+            src.get("title", ""),
+        )
+        if not cleaned:
+            cleaned = "\n".join(self._unwrap_legal_lines(src.get("content", "")))
+
+        formatted_lines: List[str] = []
+        for ln in cleaned.split("\n"):
+            ln = ln.strip()
+            if not ln:
+                continue
+            # Tách thêm các điểm a), b), c) nếu bị viết dính trên cùng một dòng sau dấu ':' hoặc ';'
+            sub_parts = re.split(r"(?<=[;:.,])\s+(?=[a-zđ]\)\s+)", ln)
+            for part in sub_parts:
+                part = part.strip()
+                if not part:
+                    continue
+                m_clause = re.match(r"^(\d+)\.\s+(.*)$", part)
+                m_point = re.match(r"^([a-zđ])\)\s+(.*)$", part, re.IGNORECASE)
+                if m_clause:
+                    formatted_lines.append(f"- **Khoản {m_clause.group(1)}:** {m_clause.group(2)}")
+                elif m_point:
+                    formatted_lines.append(f"    - **Điểm {m_point.group(1)})** {m_point.group(2)}")
+                elif part.startswith(("-", "•", "*")):
+                    formatted_lines.append(part)
+                else:
+                    formatted_lines.append(f"- {part}")
+        return "\n".join(formatted_lines)
 
     def _sanitize_source(self, src: Dict[str, Any]) -> Dict[str, Any]:
         """Lọc bỏ các câu lệnh tiêm nhiễm prompt injection trong nội dung tài liệu."""

@@ -158,8 +158,21 @@ def render_citations(citations: list[Any]) -> None:
     if not citations:
         return
 
+    # Khử trùng lặp thẻ hiển thị khi nhiều chunk cùng trỏ về một Điều của cùng một Văn bản
+    unique_citations: list[Any] = []
+    seen_keys: set[tuple[str, str, str]] = set()
+    for citation in citations:
+        key = (
+            citation_label(citation),
+            str(get_value(citation, "article_number") or ""),
+            str(get_value(citation, "clause_number") or ""),
+        )
+        if key not in seen_keys:
+            seen_keys.add(key)
+            unique_citations.append(citation)
+
     st.markdown("#### Căn cứ pháp lý")
-    for index, citation in enumerate(citations, start=1):
+    for index, citation in enumerate(unique_citations, start=1):
         title = citation_label(citation)
         document_number = get_value(citation, "document_number")
         article_number = get_value(citation, "article_number")
@@ -309,28 +322,99 @@ def render_trace(response: Any, mode: str) -> None:
                 st.markdown(value)
 
 
+def _format_legal_body_markdown(body: str) -> str:
+    """Chuẩn hóa phần thân câu trả lời pháp lý để xuống dòng sạch đẹp theo từng ý/khoản/điểm."""
+    if not body:
+        return ""
+
+    text = body.strip()
+    # 1. Làm sạch tiêu đề lặp kiểu "Theo Điều 48: Điều Trách nhiệm..." hoặc "Theo Điều 48: Điều 48."
+    text = re.sub(
+        r"\bTheo\s+(Điều\s+\d+[a-zA-Z]*)\s*:\s*Điều\s+(?:\d+[a-zA-Z]*\.?\s*)?",
+        r"**Theo \1** — ",
+        text,
+    )
+
+    # 2. Nếu câu dẫn mở đầu dính liền với "Theo Điều ..." hoặc "**Theo Điều ..." thì ngắt xuống dòng
+    text = re.sub(
+        r"(tra cứu:|như sau:|bao gồm:)\s+(?=(?:\*\*)?Theo\s+Điều\s+\d+)",
+        r"\1\n\n- ",
+        text,
+        flags=re.IGNORECASE,
+    )
+
+    # 3. Nếu nhiều cụm "**Theo Điều X**" hoặc "Theo Điều X:" bị nối tiếp sau dấu chấm trên cùng 1 dòng -> tách thành từng gạch đầu dòng
+    text = re.sub(
+        r"(?<=[.!?;])\s+(?=(?:\*\*Theo\s+Điều\s+\d+|\bTheo\s+Điều\s+\d+\s*:))",
+        r"\n\n- ",
+        text,
+    )
+
+    # 4. Tách các khoản đánh số (1., 2., 3.) nếu bị viết dính liền sau dấu câu (: ; .) mà chưa xuống dòng
+    text = re.sub(
+        r"(?<=[.!?;:])\s+(?=(\d+)\.\s+[A-ZÀ-ỸĐ])",
+        r"\n\n",
+        text,
+    )
+
+    # 5. Tách các điểm a), b), c), d), đ), e), g), h) bị viết dính trên cùng một dòng sang dòng thụt lề riêng
+    text = re.sub(
+        r"(?<!\n)\s+(?=([a-eg-hđ])\)\s+[A-ZÀ-ỸĐa-zà-ỹđ])",
+        r"\n    - ",
+        text,
+    )
+
+    # Dọn khoảng trắng dư thừa ở đầu/cuối toàn văn nhưng bảo toàn thụt lề đầu dòng bên trong
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip("\r\n ")
+
+
 def format_display_answer(answer: str) -> str:
-    """Đảm bảo phần Căn Cứ Pháp Lý Tham Chiếu và các đề mục xuống dòng chuẩn Markdown."""
+    """Đảm bảo cả nội dung chính lẫn phần Căn Cứ Pháp Lý Tham Chiếu đều xuống dòng chuẩn Markdown."""
     if not answer:
         return ""
-    
+
     # Làm sạch các đoạn trích dẫn cồng kềnh trong nội dung nếu có
     answer = re.sub(r",\s*Điều\s+Tra cứu ngoài", "", answer)
     answer = re.sub(r"\s*\((?:Tra cứu ngoài|Web Knowledge)[^)]*\):\s*", ": ", answer)
+
+    body = answer.strip()
+    ref_part = ""
 
     if "Căn Cứ Pháp Lý Tham Chiếu:" in answer:
         parts = re.split(r"#{1,4}\s*Căn Cứ Pháp Lý Tham Chiếu:|Căn Cứ Pháp Lý Tham Chiếu:", answer, maxsplit=1)
         body = parts[0].strip()
         ref_part = parts[1].strip()
+    else:
+        # Bắt trường hợp bản ghi cũ bị mất tiêu đề nhưng còn cụm chú thích cuối bài dạng "[1] [Bộ luật...] ..."
+        trailing_refs = re.search(r"(\s*(?:\*\*)?\[1\](?:\*\*)?\s+\[[^\]]+\].*)$", body, flags=re.DOTALL)
+        if trailing_refs:
+            ref_part = trailing_refs.group(1).strip()
+            body = body[:trailing_refs.start()].strip()
 
-        # Chuẩn hóa các số thứ tự [1], [2]... về dạng chuẩn \n\n**[idx]**
-        ref_formatted = re.sub(r"\*{0,2}\[(\d+)\]\*{0,2}", r"**[\1]**", ref_part)
-        ref_formatted = re.sub(r"(?<!^)\s*(\*\*\[\d+\]\*\*)", r"\n\n\1", ref_formatted)
-        # Đưa URL xuống dòng có thụt lề chuẩn Markdown
-        ref_formatted = re.sub(r"\s*-\s*(?:\*\*URL:\*\*|URL:)\s*", r"  \n   - **URL:** ", ref_formatted)
-        prefix = f"{body}\n\n" if body else ""
-        return f"{prefix}### Căn Cứ Pháp Lý Tham Chiếu:\n\n{ref_formatted}"
-    return answer
+    formatted_body = _format_legal_body_markdown(body)
+
+    if ref_part:
+        # Chuẩn hóa các số thứ tự [1], [2]... về dạng chuẩn \n\n**[idx]** và khử trùng lặp chú thích giống hệt nhau
+        ref_formatted = re.sub(r"\*{0,2}\[(\d+)\]\*{0,2}(?=\s+\[)", r"**[\1]**", ref_part)
+        raw_items = re.split(r"\s*(?=\*\*\[\d+\]\*\*)", ref_formatted)
+        dedup_items: list[str] = []
+        seen_ref_bodies: set[str] = set()
+        for item in raw_items:
+            item_clean = item.strip()
+            if not item_clean:
+                continue
+            content_without_num = re.sub(r"^\*\*\[\d+\]\*\*\s*", "", item_clean)
+            content_without_num = re.sub(r"\s*-\s*(?:\*\*URL:\*\*|URL:)\s*", "  \n   - **URL:** ", content_without_num)
+            norm_key = re.sub(r"\s+", " ", content_without_num).strip()
+            if norm_key not in seen_ref_bodies:
+                seen_ref_bodies.add(norm_key)
+                dedup_items.append(f"**[{len(dedup_items) + 1}]** {content_without_num}")
+
+        prefix = f"{formatted_body}\n\n" if formatted_body else ""
+        return f"{prefix}### Căn Cứ Pháp Lý Tham Chiếu:\n\n" + "\n\n".join(dedup_items)
+
+    return formatted_body
 
 
 def render_response(response: Any, mode: str) -> None:
@@ -544,7 +628,7 @@ def render_history_tools(history_db: QueryHistoryDatabase) -> None:
                             f"{record.model_name} · {record.total_latency_ms:,.0f} ms"
                         )
                         st.markdown(f"**Câu hỏi**\n\n{record.query}")
-                        st.markdown(f"**Câu trả lời**\n\n{record.answer}")
+                        st.markdown(f"**Câu trả lời**\n\n{format_display_answer(record.answer)}")
                         st.caption(
                             f"Token: {record.total_tokens:,} · "
                             f"Chi phí ước tính: ${record.estimated_cost_usd:.6f}"
@@ -797,6 +881,127 @@ st.markdown(
     [data-testid="stFormSubmitButton"] button:hover {{
         border-color: var(--accent) !important; background: var(--hover) !important;
         color: var(--accent) !important;
+    }}
+    /* Các box/nút nền tối (Link Button "Mở văn bản gốc", Primary Button, Code box, Tooltip, Toast, Toolbar, Dialog): ép chữ trắng rõ nét */
+    [data-testid="stLinkButton"] a,
+    [data-testid^="stBaseLinkButton"] {{
+        background: #131720 !important;
+        border: 1px solid #2a313c !important;
+        border-radius: 10px !important;
+        color: #ffffff !important;
+        text-decoration: none !important;
+        min-height: 2.55rem;
+        padding: 0.45rem 0.95rem !important;
+        font-weight: 500 !important;
+        transition: background 120ms ease, border-color 120ms ease;
+    }}
+    [data-testid="stLinkButton"] a *,
+    [data-testid="stLinkButton"] [data-testid="stMarkdownContainer"],
+    [data-testid="stLinkButton"] [data-testid="stMarkdownContainer"] *,
+    [data-testid^="stBaseLinkButton"] * {{
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }}
+    [data-testid="stLinkButton"] a:hover,
+    [data-testid^="stBaseLinkButton"]:hover {{
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #ffffff !important;
+    }}
+    div.stButton > button[kind="primary"],
+    [data-testid="stBaseButton-primary"],
+    [data-testid="stFormSubmitButton"] button[kind="primary"] {{
+        background: #131720 !important;
+        border-color: #2a313c !important;
+        color: #ffffff !important;
+    }}
+    div.stButton > button[kind="primary"] *,
+    div.stButton > button[kind="primary"] [data-testid="stMarkdownContainer"] *,
+    [data-testid="stBaseButton-primary"] *,
+    [data-testid="stFormSubmitButton"] button[kind="primary"] * {{
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }}
+    div.stButton > button[kind="primary"]:hover,
+    [data-testid="stBaseButton-primary"]:hover,
+    [data-testid="stFormSubmitButton"] button[kind="primary"]:hover {{
+        background: var(--accent) !important;
+        border-color: var(--accent) !important;
+        color: #ffffff !important;
+    }}
+    div.stButton > button[kind="primary"]:hover *,
+    [data-testid="stBaseButton-primary"]:hover * {{
+        color: #ffffff !important;
+    }}
+    [data-testid="stCode"],
+    [data-testid="stCodeBlock"],
+    [data-testid="stCodeUnhighlighted"],
+    [data-testid="stErrorCodeBlock"],
+    [data-testid="stMarkdownContainer"] pre,
+    pre {{
+        background: #131720 !important;
+        color: #ffffff !important;
+        border-radius: 10px;
+    }}
+    [data-testid="stCode"] *,
+    [data-testid="stCodeBlock"] *,
+    [data-testid="stCodeUnhighlighted"] *,
+    [data-testid="stErrorCodeBlock"] *,
+    [data-testid="stMarkdownContainer"] pre *,
+    pre * {{
+        color: #ffffff !important;
+        background: transparent !important;
+    }}
+    :not(pre) > code,
+    [data-testid="stMarkdownContainer"] :not(pre) > code,
+    kbd {{
+        background: #1b222c !important;
+        color: #ffffff !important;
+        padding: 0.15em 0.45em !important;
+        border-radius: 6px !important;
+        font-size: 0.88em;
+    }}
+    :not(pre) > code *,
+    [data-testid="stMarkdownContainer"] :not(pre) > code *,
+    kbd * {{
+        color: #ffffff !important;
+    }}
+    [data-testid="stTooltipContent"],
+    [data-testid="stTooltipErrorContent"],
+    [data-testid="stDataFrameTooltipContent"],
+    [data-testid="stJsonPathTooltipBody"],
+    [data-baseweb="tooltip"],
+    [role="tooltip"],
+    [data-testid="stToast"],
+    [data-testid="stToastContainer"],
+    [data-testid="stElementToolbar"],
+    [data-testid="stElementToolbarButtonContainer"],
+    [data-baseweb="tag"] {{
+        background-color: #131720 !important;
+        color: #ffffff !important;
+    }}
+    [data-testid="stTooltipContent"] *,
+    [data-testid="stTooltipErrorContent"] *,
+    [data-testid="stDataFrameTooltipContent"] *,
+    [data-testid="stJsonPathTooltipBody"] *,
+    [data-baseweb="tooltip"] *,
+    [role="tooltip"] *,
+    [data-testid="stToast"] *,
+    [data-testid="stToastContainer"] *,
+    [data-testid="stElementToolbar"] *,
+    [data-testid="stElementToolbarButtonContainer"] *,
+    [data-baseweb="tag"] * {{
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }}
+    [data-testid="stDialog"] [role="dialog"],
+    [data-testid="stClearCacheDialog"] [role="dialog"] {{
+        background: #131720 !important;
+        color: #ffffff !important;
+    }}
+    [data-testid="stDialog"] [role="dialog"] :not(button):not(button *):not(input),
+    [data-testid="stClearCacheDialog"] [role="dialog"] :not(button):not(button *):not(input) {{
+        color: #ffffff !important;
     }}
     .st-key-query_bar [data-testid="stTextInput"] input {{
         min-height: 3.2rem; padding-left: 1.15rem; border-radius: 999px;

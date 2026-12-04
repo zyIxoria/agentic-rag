@@ -189,9 +189,9 @@ class CitationResolver:
                 pattern = re.compile(rf"\[?SOURCE\s+{tag_num}\]?", re.IGNORECASE)
                 enriched_text = pattern.sub(repl, enriched_text)
 
-            # Dọn dẹp khoảng trắng kép hoặc dấu phẩy cô đơn sau khi loại bỏ invalid citation
-            enriched_text = re.sub(r"[ \t]{2,}", " ", enriched_text)
-            enriched_text = re.sub(r"\s+([,;.])", r"\1", enriched_text).strip()
+            # Dọn dẹp khoảng trắng kép giữa dòng (giữ nguyên thụt lề đầu dòng của danh sách con Markdown)
+            enriched_text = re.sub(r"(?<=\S)[ \t]{2,}", " ", enriched_text)
+            enriched_text = re.sub(r"[ \t]+([,;.])", r"\1", enriched_text).strip()
 
         # 4. Tạo danh mục tham chiếu (Footnotes / References)
         footnotes: List[str] = []

@@ -398,7 +398,7 @@ def render_experiment_dashboard() -> None:
                 )
                 labels = base_heat.mark_text(baseline="middle", fontSize=13, fontWeight="bold").encode(
                     text="Số câu:Q",
-                    color=alt.condition(alt.datum["Số câu"] > 5, alt.value("white"), alt.value("#2c3e50")),
+                    color=alt.condition(alt.datum["Số câu"] >= 18, alt.value("#ffffff"), alt.value("#1d2b24")),
                 )
                 st.altair_chart((rects + labels).properties(height=280), use_container_width=True)
 
